@@ -96,6 +96,22 @@ More runnable examples live in [`examples/`](./examples).
 | `format` | `"plain" \| "markdown" \| "html"` | `"plain"` | Markup-aware splitting mode |
 | `overlap` | `int` / `number` | `0` | Code-point overlap copied into the next chunk |
 
+## Platform limit reference
+
+| Destination | Length to use | safechunk settings |
+| --- | --- | --- |
+| [Telegram Bot API `sendMessage`](https://core.telegram.org/bots/api#sendmessage) | 4,096 characters after entity parsing | `target="telegram"`. Use `plain` or match `html` / `markdown` to your chosen parse mode. |
+| [Discord message `content`](https://docs.discord.com/developers/resources/message#create-message) | 2,000 characters | `target="discord"`, with `plain` or `markdown`. |
+| [Slack Block Kit section `text`](https://docs.slack.dev/reference/block-kit/blocks/section-block/) | 3,000 characters | Set `max_size=3000` (TypeScript: `maxSize: 3000`). |
+| [Slack `chat.postMessage` text](https://docs.slack.dev/reference/methods/chat.postMessage/#truncating-content) | 4,000 characters recommended | Set `max_size=4000` (TypeScript: `maxSize: 4000`). Use `plain` for literal text. |
+| LLM input or retrieval chunks | 4,000 code points by default | `target="llm"`, with `plain`, `markdown`, or `html` as appropriate for your source. Check token limits separately. |
+
+safechunk counts Unicode code points in each emitted string, including any
+markup it adds to reopen or close a chunk. Its `format` option preserves text
+structure while splitting. The destination still determines which formatting
+syntax it accepts. For example, Slack `mrkdwn` uses its own syntax and does not
+have a dedicated safechunk format or target.
+
 ## Breakpoint Priority
 
 1. Paragraph break (`\n\n` / `\r\n\r\n`)
